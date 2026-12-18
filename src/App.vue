@@ -24,24 +24,50 @@ let movies = [{
 let selectedMovie = ref(0)
 let time = ref('14:00')
 let count = ref(1)
-
+let message =""
+let tickets = ref(
+    [{"14:00": 20, "16:00": 5, "18:00": 9,"20:00": 3, },
+    {"14:00": 10, "16:00": 2, "18:00": 0,"20:00": 1, },
+    {"14:00": 14, "16:00": 4, "18:00": 8,"20:00": 0, },
+  ]
+)
 function selectMovie(index) {
   selectedMovie.value = index;
-
+  count.value = 1;
 }
+
 function selectTime(newTime) {
   time.value = newTime;
+  count.value = 1;
 }
-function increas(){
-  if(count.value < 6){
-    count.value ++;
+
+function increase() {
+  if (count.value < 6 && count.value < tickets.value[selectedMovie.value][time.value]) {
+    count.value++;
   }
 }
-function decreas(){
-  if(count.value > 1){
+
+function decrease() {
+  if (count.value > 1) {
     count.value--;
   }
 }
+function reserve() {
+  let movie = movies[selectedMovie.value];
+  let seats = tickets.value[selectedMovie.value][time.value];
+  if (message !== "" || count.value > seats) {
+    return;
+  }
+  tickets.value[selectedMovie.value][time.value] -= count.value;
+
+  message = `${movie.title}|${time.value}|Квитків: ${count.value}|Сума: ${count.value  * movie.price} `;
+
+
+}
+
+
+
+
 
 </script>
 
@@ -71,16 +97,27 @@ function decreas(){
         <button type = "button" @click = 'selectTime("20:00")'>20:00</button>
       </div>
       <p>Обраний час{{time}}</p>
+      <p v-if="tickets[selectedMovie][time] === 0" class="status sold">Квитки продано</p>
+      <p v-else-if="tickets[selectedMovie][time] <= 5" class="status low">Мало квитків: {{tickets[selectedMovie][time]}} шт</p>
+      <p v-else class="status out-of-stock">Вільних місць: {{tickets[selectedMovie][time]}} шт</p>
 
       <h3>Кількість квитків</h3>
       <div class = "quantity">
-        <button type = "button" @click = "decreas">-</button>
+        <button type = "button" @click = "decrease">-</button>
         <span>{{ count }}</span>
-        <button type = "button" @click = "increas">+</button>
+        <button type = "button" @click = "increase">+</button>
       </div>
+<!--      <div v-if="message" class="confirm">-->
+<!--        <h3>Бронювання підтверджено</h3>-->
+<!--        <p class="message">{{ message }}</p>-->
+<!--      </div>-->
+<!--      <div v-else-if="tickets[selectedMovie][time] === 0">-->
+<!--        <p class="status sold">На цей сеанс квитків немає</p>-->
+<!--      </div>-->
+
       <p class = "total">До сплати: {{ count * movies[selectedMovie].price }}грн</p>
-      <button class = "reserve">Заброньовано</button>
-      <p class = "message" role = "status"></p>
+      <button type = "button" class = "reserve" @click = "reserve">Забронювати</button>
+      <p class = "message" role = "status">{{ message }}</p>
     </section>
   </article>
 
@@ -97,6 +134,18 @@ body {
   background: #101522;
   color: #f4f5fa;
   font-family: Arial, sans-serif;
+}
+.status{
+  padding: 10px;
+  border-radius: 5px;
+  font-weight: bold;
+}
+.sold{
+  background: #d68154;
+  color: #fff;
+}.low{
+  background: #dcc476;
+  color: #fff;
 }
 .cinema {
   max-width: 880px;
